@@ -1,0 +1,32 @@
+Artifact: com.rockchip.hardware.sensors.apex
+Built: 2026-08-02
+Lunch target: rk3576s_u-userdebug
+Android platform: 14 / API 34 / RKR6 source
+Architecture: arm64
+APEX SHA-256: ff98a28d0b192e67cbf36e70649b0917fb1aacc2e2902d5ac16aef56e94fed42
+Embedded HAL SHA-256: 3ab63ba44490badb44c1fe84047f54628710f669b6cecdf986e5c1c7da24ec11
+Outer signature: APK Signature Scheme v3, RSA-4096
+Container certificate SHA-256: c2d2da4615a7211cac982d358a8ba72e5ff8fbc369b5c09eb06a849b015b370c
+Inner signature: AVB SHA256_RSA4096
+Inner AVB public-key SHA-1: 8dbc6f83e11caedaf9916f9b863fb9f6be4c14eb
+
+Source baselines:
+  hardware/rockchip/sensor  81beadd (android-14.0-mid-rkr6)
+  device/rockchip/common    9e6765fd (radxa_andorid14_rkr6)
+  device/rockchip/rk3576    e6f577e (radxa_android14_rkr6)
+
+Environmental filtering:
+  16-sample rolling mean
+  0.1 C / 0.1% RH report threshold
+  RH output rounded to one decimal place
+
+Target-side diagnostic tools (arm64, stripped):
+  environmental_sensor_conversion_test
+    SHA-256: b8066e682ca9ff7c0f1c44557d25de5bda6b09baa7931f10c426ebd489e41e6b
+    Source: hardware/rockchip/sensor/tests/EnvironmentalSensorTest.cpp
+  vi530x_probe
+    SHA-256: b20b1cdbc423e081426965e757a5b8a0bc6d1dbef763a258af14770967572f53
+    Source: hardware/rockchip/sensor/tools/vi530x_probe.cpp
+  vi530x_sensor_test
+    SHA-256: 8e46583afff71d569c856c8e2722f848295084151db88f680c16635bcacc8bc7
+    Source: hardware/rockchip/sensor/tools/vi530x_sensor_test.cpp

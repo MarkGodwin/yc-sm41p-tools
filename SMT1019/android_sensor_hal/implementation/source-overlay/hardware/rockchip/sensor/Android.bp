@@ -1,0 +1,210 @@
+/*
+ * Copyright (C) 2023 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+filegroup {
+    name: "sensors-rockchip.rc",
+    srcs: ["sensors-rockchip.rc"],
+}
+
+filegroup {
+    name: "sensors-rockchip.xml",
+    srcs: ["sensors-rockchip.xml"],
+}
+
+
+soong_config_module_type {
+    name: "sensor_rockchip_soong_gen_defaults",
+    module_type: "cc_defaults",
+    config_namespace: "sensor_rockchip",
+    bool_variables: [
+        "gravity",
+        "compass",
+        "gyroscope",
+        "proximity",
+        "vi530x_proximity",
+        "light",
+        "pressure",
+        "temperature",
+        "temperature_humidity",
+    ],
+    properties: ["cflags"],
+}
+
+sensor_rockchip_soong_gen_defaults {
+    name: "sensor_rockchip_gen_defaults",
+    soong_config_variables: {
+        gravity: {
+            cflags: ["-DGRAVITY_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DGRAVITY_SENSOR_SUPPORT=0"],
+            },
+        },
+        compass: {
+            cflags: ["-DCOMPASS_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DCOMPASS_SENSOR_SUPPORT=0"],
+            },
+        },
+        gyroscope: {
+            cflags: ["-DGYROSCOPE_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DGYROSCOPE_SENSOR_SUPPORT=0"],
+            },
+        },
+        proximity: {
+            cflags: ["-DPROXIMITY_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DPROXIMITY_SENSOR_SUPPORT=0"],
+            },
+        },
+        vi530x_proximity: {
+            cflags: ["-DVI530X_PROXIMITY_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DVI530X_PROXIMITY_SENSOR_SUPPORT=0"],
+            },
+        },
+        light: {
+            cflags: ["-DLIGHT_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DLIGHT_SENSOR_SUPPORT=0"],
+            },
+        },
+        pressure: {
+            cflags: ["-DPRESSURE_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DPRESSURE_SENSOR_SUPPORT=0"],
+            },
+        },
+        temperature: {
+            cflags: ["-DTEMPERATURE_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DTEMPERATURE_SENSOR_SUPPORT=0"],
+            },
+        },
+        temperature_humidity: {
+            cflags: ["-DTEMPERATURE_HUMIDITY_SENSOR_SUPPORT=1"],
+            conditions_default: {
+                cflags: ["-DTEMPERATURE_HUMIDITY_SENSOR_SUPPORT=0"],
+            },
+        },
+    },
+}
+
+soong_config_module_type {
+    name: "sensor_rockchip_service_soong_gen_defaults",
+    module_type: "cc_defaults",
+    config_namespace: "sensor_rockchip",
+    bool_variables: ["compass"],
+    properties: ["shared_libs"],
+}
+
+sensor_rockchip_service_soong_gen_defaults {
+    name: "sensor_rockchip_service_gen_defaults",
+    soong_config_variables: {
+        compass: {
+            shared_libs: ["MemsicAlgo64"],
+        },
+    },
+}
+
+cc_binary {
+    name: "vi530x_probe",
+    vendor: true,
+    srcs: ["tools/vi530x_probe.cpp"],
+    local_include_dirs: ["include"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+}
+
+cc_binary {
+    name: "vi530x_sensor_test",
+    srcs: ["tools/vi530x_sensor_test.cpp"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+    shared_libs: [
+        "libsensor",
+        "libutils",
+    ],
+}
+
+cc_test {
+    name: "environmental_sensor_conversion_test",
+    vendor: true,
+    srcs: ["tests/EnvironmentalSensorTest.cpp"],
+    local_include_dirs: ["include"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+    ],
+    shared_libs: [
+        "libbase",
+        "android.hardware.sensors-V2-ndk",
+    ],
+}
+
+cc_library_static {
+    name: "libsensors_rockchip_impl",
+    vendor: true,
+    defaults: ["sensor_rockchip_gen_defaults"],
+    shared_libs: [
+        "libbase",
+        "libfmq",
+        "libpower",
+        "libbinder_ndk",
+        "android.hardware.sensors-V2-ndk",
+    ],
+    export_include_dirs: ["include"],
+    srcs: [
+        "InputEventReader.cpp",
+        "Sensors.cpp",
+        "Sensor.cpp",
+        "sensors/*.cpp",
+    ],
+    visibility: [
+        ":__subpackages__",
+        "//hardware/interfaces/tests/extension/sensors:__subpackages__",
+    ],
+}
+
+cc_binary {
+    name: "android.hardware.sensors-service.rockchip",
+    relative_install_path: "hw",
+    init_rc: [":sensors-rockchip.rc"],
+    vintf_fragments: [":sensors-rockchip.xml"],
+    defaults: [
+        "sensor_rockchip_gen_defaults",
+        "sensor_rockchip_service_gen_defaults",
+    ],
+    vendor: true,
+    shared_libs: [
+        "libbase",
+        "libbinder_ndk",
+        "libfmq",
+        "libpower",
+        "libcutils",
+        "liblog",
+        "libutils",
+        "android.hardware.sensors-V2-ndk",
+    ],
+    static_libs: [
+        "libsensors_rockchip_impl",
+    ],
+    srcs: ["main.cpp"],
+}

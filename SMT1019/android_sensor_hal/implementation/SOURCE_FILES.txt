@@ -1,0 +1,15 @@
+device/rockchip/common/BoardConfig.mk
+device/rockchip/common/modules/sensors.mk
+device/rockchip/rk3576/rk3576s_u/BoardConfig.mk
+device/rockchip/rk3576/rk3576s_u/sepolicy/hal_sensors_default.te
+hardware/rockchip/sensor/Android.bp
+hardware/rockchip/sensor/Sensor.cpp
+hardware/rockchip/sensor/include/sensors-impl/EnvironmentalSensor.h
+hardware/rockchip/sensor/include/sensors-impl/Sensors.h
+hardware/rockchip/sensor/include/sensors-impl/Vi530xProximitySensor.h
+hardware/rockchip/sensor/include/vi530x/Vi530xIoctl.h
+hardware/rockchip/sensor/sensors/EnvironmentalSensor.cpp
+hardware/rockchip/sensor/sensors/Vi530xProximitySensor.cpp
+hardware/rockchip/sensor/tests/EnvironmentalSensorTest.cpp
+hardware/rockchip/sensor/tools/vi530x_probe.cpp
+hardware/rockchip/sensor/tools/vi530x_sensor_test.cpp

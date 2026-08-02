@@ -1,0 +1,11 @@
+# The WF2489T factory policy labels the temperature input node with this
+# legacy type. Input nodes can be renumbered, so grant access by type rather
+# than adding an event-number-dependent file-context rule.
+type platform_app_input_device, dev_type;
+
+allow hal_sensors_default platform_app_input_device:chr_file {
+    getattr
+    ioctl
+    open
+    read
+};
