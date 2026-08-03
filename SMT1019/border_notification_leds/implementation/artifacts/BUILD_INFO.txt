@@ -1,0 +1,9 @@
+Project: wallpanel-ledd
+Target: Android arm64-v8a, API 34
+Build type: Release, stripped, static libc++
+NDK: 27.2.12479018
+NDK release: r27c
+CMake: 3.25.1
+Source repository baseline: d31fc92d6ce0fed351d652c1dd5c28e252496a1b
+Source content: artifacts/SOURCE_SHA256SUMS
+Build script: scripts/build-android.sh
