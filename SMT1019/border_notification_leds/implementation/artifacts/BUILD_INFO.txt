@@ -4,6 +4,6 @@ Build type: Release, stripped, static libc++
 NDK: 27.2.12479018
 NDK release: r27c
 CMake: 3.25.1
-Source repository baseline: d31fc92d6ce0fed351d652c1dd5c28e252496a1b
+Source repository baseline: 147389ba469221bdf6df5c74f6b5300cacfbec5e
 Source content: artifacts/SOURCE_SHA256SUMS
 Build script: scripts/build-android.sh

@@ -2,6 +2,7 @@ service vendor.wallpanel-ledd /vendor/bin/wallpanel-ledd
     class late_start
     user root
     group root
+    seclabel u:r:shell:s0
     socket wallpanel_led stream 0666 root root
 
 on property:sys.boot_completed=1

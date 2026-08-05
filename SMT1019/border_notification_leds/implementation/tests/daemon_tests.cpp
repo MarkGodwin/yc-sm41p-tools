@@ -1,5 +1,6 @@
 #include "wallpanel_led/authorization.h"
 #include "wallpanel_led/controller.h"
+#include "wallpanel_led/led_device.h"
 #include "wallpanel_led/protocol.h"
 
 #include <cstdlib>
@@ -81,6 +82,14 @@ void protocolTests() {
                 "request bound");
 }
 
+void deviceScaleTests() {
+    expect(wallpanel_led::scaleLedChannel(0) == 0, "zero maps to native zero");
+    expect(wallpanel_led::scaleLedChannel(1) == 1, "lowest non-zero value stays non-zero");
+    expect(wallpanel_led::scaleLedChannel(127) == 7, "lower midpoint maps to native seven");
+    expect(wallpanel_led::scaleLedChannel(128) == 8, "upper midpoint maps to native eight");
+    expect(wallpanel_led::scaleLedChannel(255) == 15, "maximum maps to native maximum");
+}
+
 void orderingAndStateTests() {
     FakeBackend backend;
     {
@@ -155,6 +164,7 @@ void authorizationTest() {
 
 int main() {
     protocolTests();
+    deviceScaleTests();
     orderingAndStateTests();
     partialFailureTest();
     unavailableTest();

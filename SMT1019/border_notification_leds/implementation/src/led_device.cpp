@@ -9,7 +9,8 @@
 
 namespace wallpanel_led {
 
-LedDevice::LedDevice(const char* path) : fd_(open(path, O_RDWR | O_CLOEXEC)) {}
+LedDevice::LedDevice(const char* path)
+    : fd_(open(path, O_RDONLY | O_NOCTTY | O_CLOEXEC)) {}
 
 LedDevice::~LedDevice() {
     if (fd_ >= 0) close(fd_);
@@ -43,9 +44,9 @@ bool LedDevice::setRgb(uint8_t red, uint8_t green, uint8_t blue, std::string* er
         uint8_t value;
         const char* name;
     } channels[] = {
-        {kLedRedCommand, red, "red"},
-        {kLedGreenCommand, green, "green"},
-        {kLedBlueCommand, blue, "blue"},
+        {kLedRedCommand, scaleLedChannel(red), "red"},
+        {kLedGreenCommand, scaleLedChannel(green), "green"},
+        {kLedBlueCommand, scaleLedChannel(blue), "blue"},
     };
 
     for (const auto& channel : channels) {

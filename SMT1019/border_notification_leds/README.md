@@ -13,11 +13,13 @@ owns the hardware.
 
 ## Validation status
 
-The host-side fake-backend tests pass, and the arm64/API 34 binaries can be
-built with a standalone Android NDK. The actual `/dev/ledjni` ABI must still be
-confirmed on a live panel with `wallpanel-ledctl` before installing or starting
-the daemon. In particular, do not assume that successful compilation proves the
-raw ioctl argument convention.
+The host-side fake-backend tests pass, and the arm64/API 34 binaries build with
+a standalone Android NDK. Live testing on the target fingerprint confirmed the
+device open mode, immediate-integer ioctl convention, R/G/B command ordering,
+off command, state after device close, and primary/mixed colours. The driver
+uses native channel levels 0 through 15: native 1 was dim, native 15 was bright,
+and raw 127/255 produced no visible output despite successful ioctl returns.
+Suspend/resume remains a manual validation item.
 
 ## Target baseline and prerequisites
 
@@ -37,6 +39,12 @@ remain permissive. If `adb shell getenforce` reports `Enforcing`, stop: DAC
 permissions alone are not enough, and this package deliberately does not add
 the device/socket/service policy an enforcing build requires.
 
+Android init still requires a service domain to be selected even while policy
+enforcement is disabled. The init definition therefore reuses this firmware's
+existing `u:r:shell:s0` domain, following its root `zigbee_gw` vendor-service
+precedent. This is not a substitute for dedicated policy and must not be used
+to claim support for enforcing builds.
+
 ## Design and protocol
 
 Init installs the daemon as `/vendor/bin/wallpanel-ledd`, starts service
@@ -47,10 +55,13 @@ the UIDs currently listed for `xyz.wallpanel.app` and
 `xyz.wallpanel.app.debug` in `/data/system/packages.list`. Package-list read or
 parse failures fail closed.
 
-The daemon opens `/dev/ledjni` once. It sends red, green, then blue through
-commands `0xA1`, `0xA2`, and `0xA3`; `0x99` turns the controller off. Black is
-normalized to off. An ioctl failure is logged, and any failed RGB sequence is
-followed by an off attempt. Startup and clean shutdown set the LEDs off.
+The daemon opens `/dev/ledjni` once with the factory JNI's read-only,
+`O_NOCTTY` mode. Its public RGB values remain 0 through 255 and are scaled onto
+the device's native 0 through 15 range; every nonzero public value remains
+nonzero. It sends red, green, then blue through commands `0xA1`, `0xA2`, and
+`0xA3`; `0x99` turns the controller off. Black is normalized to off. An ioctl
+failure is logged, and any failed RGB sequence is followed by an off attempt.
+Startup and clean shutdown set the LEDs off.
 Successful requested state is retained in daemon memory across app socket
 disconnects, but is deliberately lost on daemon or device restart.
 
@@ -150,8 +161,9 @@ adb shell chmod 0755 /data/local/tmp/wallpanel-ledctl
 adb shell /data/local/tmp/wallpanel-ledctl device off
 ```
 
-Exercise representative primary and mixed colours, including the requested
-boundary values. Visually record every result:
+Exercise representative public-protocol primary and mixed colours, including
+the boundary values. `device set` applies the same 0-255 to native 0-15 scaling
+as the daemon. Visually record every result:
 
 ```powershell
 adb shell /data/local/tmp/wallpanel-ledctl device set 1 0 0
@@ -175,9 +187,10 @@ and `off` are visually equivalent. Capture kernel and log output and the raw
 return behaviour if anything differs:
 
 ```powershell
-adb shell /data/local/tmp/wallpanel-ledctl device ioctl 0xA1 127
-adb shell /data/local/tmp/wallpanel-ledctl device ioctl 0xA2 127
-adb shell /data/local/tmp/wallpanel-ledctl device ioctl 0xA3 127
+adb shell /data/local/tmp/wallpanel-ledctl device ioctl 0xA1 1
+adb shell /data/local/tmp/wallpanel-ledctl device ioctl 0xA1 15
+adb shell /data/local/tmp/wallpanel-ledctl device ioctl 0xA2 15
+adb shell /data/local/tmp/wallpanel-ledctl device ioctl 0xA3 15
 adb shell /data/local/tmp/wallpanel-ledctl device ioctl 0x99 0
 adb shell dmesg | Select-String -Pattern 'led|ioctl' -CaseSensitive:$false
 ```
@@ -192,8 +205,8 @@ adb shell input keyevent KEYCODE_WAKEUP
 adb shell /data/local/tmp/wallpanel-ledctl device off
 ```
 
-Do not continue until the observations confirm R/G/B ordering, the 0-255
-intensity interpretation, non-negative ioctl success, state after close,
+Do not continue until the observations confirm R/G/B ordering, public 0-255 to
+native 0-15 scaling, non-negative ioctl success, state after close,
 suspend/resume behaviour, and that no hidden initialization or shutdown
 sequence is required.
 

@@ -64,7 +64,7 @@ int bridgeCommand(const std::string& request) {
 
 void usage() {
     std::cerr << "usage:\n"
-              << "  wallpanel-ledctl bridge HELLO|GET|OFF\n"
+              << "  wallpanel-ledctl bridge HELLO 1|GET|OFF\n"
               << "  wallpanel-ledctl bridge SET red green blue\n"
               << "  wallpanel-ledctl device off\n"
               << "  wallpanel-ledctl device set red green blue\n"
